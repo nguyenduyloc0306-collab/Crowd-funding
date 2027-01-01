@@ -38,7 +38,7 @@ public class CategoryController {
             Category newCategory = categoryService.createCategory(categoryDTO);
             return Result.success(newCategory);
         } catch (Exception e) {
-            return Result.error(400, "创建失败: " + e.getMessage());
+            return Result.error(400, "Tạo thất bại: " + e.getMessage());
         }
     }
 
@@ -53,7 +53,7 @@ public class CategoryController {
             Category updatedCategory = categoryService.updateCategory(id, categoryDTO);
             return Result.success(updatedCategory);
         } catch (Exception e) {
-            return Result.error(400, "更新失败: " + e.getMessage());
+            return Result.error(400, "Cập nhật thất bại: " + e.getMessage());
         }
     }
 
@@ -68,7 +68,7 @@ public class CategoryController {
             categoryService.deleteCategory(id);
             return Result.success();
         } catch (Exception e) {
-            return Result.error(400, "删除失败: " + e.getMessage());
+            return Result.error(400, "Xóa thất bại: " + e.getMessage());
         }
     }
 }

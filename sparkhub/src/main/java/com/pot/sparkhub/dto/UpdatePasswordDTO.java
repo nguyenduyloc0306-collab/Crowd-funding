@@ -7,10 +7,10 @@ import lombok.Data;
 @Data
 public class UpdatePasswordDTO {
 
-    @NotEmpty(message = "旧密码不能为空")
+    @NotEmpty(message = "Mật khẩu cũ không được trống")
     private String oldPassword;
 
-    @NotEmpty(message = "新密码不能为空")
-    @Size(min = 6, message = "新密码长度不能少于6位")
+    @NotEmpty(message = "Mật khẩu mới không được trống")
+    @Size(min = 6, message = "Mật khẩu mới phải có ít nhất 6 ký tự")
     private String newPassword;
 }

@@ -40,7 +40,7 @@ public class FileServiceImpl implements FileService {
     public String storeFile(MultipartFile file) {
         try {
             if (file.isEmpty() || file.getOriginalFilename() == null) {
-                throw new RuntimeException("文件为空或文件名无效。");
+                throw new RuntimeException("Tệp trống hoặc tên tệp không hợp lệ.");
             }
 
             // 1. 生成唯一文件名 (防止覆盖)
@@ -61,7 +61,7 @@ public class FileServiceImpl implements FileService {
             return this.virtualPath + uniqueFilename;
 
         } catch (IOException e) {
-            throw new RuntimeException("文件上传失败。", e);
+            throw new RuntimeException("Tải tệp lên thất bại.", e);
         }
     }
 
@@ -72,7 +72,7 @@ public class FileServiceImpl implements FileService {
     @Override
     public void deleteFile(String fileUrl) {
         if (fileUrl == null || !fileUrl.startsWith(this.virtualPath)) {
-            log.warn("尝试删除无效或非本项目上传的文件: {}", fileUrl);
+            log.warn("Thử xóa tệp không hợp lệ hoặc không thuộc dự án: {}", fileUrl);
             return;
         }
 
@@ -86,13 +86,13 @@ public class FileServiceImpl implements FileService {
             // 3. 检查文件是否存在并删除
             if (Files.exists(filePath)) {
                 Files.delete(filePath);
-                log.info("成功删除文件: {}", filename);
+                log.info("Đã xóa tệp: {}", filename);
             } else {
-                log.warn("尝试删除的文件不存在: {}", filename);
+                log.warn("Tệp cần xóa không tồn tại: {}", filename);
             }
         } catch (IOException e) {
             // 记录错误，但不抛出运行时异常，以免中断主业务事务
-            log.error("删除物理文件失败: {}", filename, e);
+            log.error("Xóa tệp thất bại: {}", filename, e);
         }
     }
 }

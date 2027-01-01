@@ -20,10 +20,7 @@ export function createBackingApi(data: CreateBackingDTO) {
  * @param id {number} 订单ID
  */
 export function payBackingApi(id: number) {
-  return service<BackendResult<void>>({
-    url: `/backings/${id}/pay`, // POST /api/backings/{id}/pay
-    method: 'POST',
-  }) as unknown as Promise<void>
+  return service({ url: `/payments/vnpay/${id}`, method: 'POST' }) as unknown as Promise<string>
 }
 
 /**

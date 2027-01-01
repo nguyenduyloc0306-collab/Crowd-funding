@@ -54,11 +54,11 @@ public class AuthServiceImpl implements AuthService {
     public void register(RegisterRequest request) {
         // 1. 检查用户名是否已存在
         if (userMapper.findByUsername(request.getUsername()) != null) {
-            throw new RuntimeException("用户名已存在");
+            throw new RuntimeException("Tên đăng nhập đã tồn tại");
         }
         // 2. 检查邮箱是否已存在
         if (userMapper.findByEmail(request.getEmail()) != null) {
-            throw new RuntimeException("邮箱已注册");
+            throw new RuntimeException("Email đã được đăng ký");
         }
 
         // 3. 创建 User 对象
@@ -75,7 +75,7 @@ public class AuthServiceImpl implements AuthService {
         // 6. 分配默认角色 "ROLE_USER"
         Long roleId = userMapper.findRoleIdByName("ROLE_USER");
         if (roleId == null) {
-            throw new RuntimeException("默认角色 'ROLE_USER' 未在数据库中初始化");
+            throw new RuntimeException("Vai trò mặc định 'ROLE_USER' chưa được khởi tạo trong cơ sở dữ liệu");
         }
         userMapper.insertUserRole(user.getId(), roleId);
     }
@@ -125,7 +125,7 @@ public class AuthServiceImpl implements AuthService {
         // 1. 从 SecurityContext 获取当前用户信息
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (authentication == null || !authentication.isAuthenticated() || authentication.getPrincipal().equals("anonymousUser")) {
-            throw new RuntimeException("用户未登录");
+            throw new RuntimeException("Người dùng chưa đăng nhập");
         }
 
         UserDetails userDetails = (UserDetails) authentication.getPrincipal();

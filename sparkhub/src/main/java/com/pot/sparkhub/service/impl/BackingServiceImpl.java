@@ -35,140 +35,180 @@ public class BackingServiceImpl implements BackingService {
     @Autowired
     private ProjectMapper projectMapper;
 
-    // 订单状态 (常量)
+    // Trạng thái đơn (hằng số)
     private static final Integer STATUS_PENDING = 0;
     private static final Integer STATUS_PAID = 1;
     private static final Integer STATUS_CANCELED = 2;
 
-    // 项目状态 (常量)
-    private static final Integer PROJECT_STATUS_ACTIVE = 1; // 众筹中
+    // Trạng thái dự án (hằng số)
+    private static final Integer PROJECT_STATUS_ACTIVE = 1; // đang gọi vốn
 
-    // 获取当前登录的用户
+    // Lấy người dùng đang đăng nhập
     private User getCurrentUser() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         if (auth == null || !auth.isAuthenticated() || auth.getPrincipal() instanceof String) {
-            throw new RuntimeException("用户未登录");
+            throw new RuntimeException("Người dùng chưa đăng nhập");
         }
         return (User) auth.getPrincipal();
     }
 
     /**
-     * 1. 创建订单 (步骤1)
+     * 1. Tạo đơn (bước 1)
      */
     @Override
-    @Transactional // 保证查询和创建的原子性
+    @Transactional // Đảm bảo truy vấn và tạo đơn là nguyên tử
     public Backing createBacking(BackingCreateDTO createDTO) {
         User user = getCurrentUser();
         Long rewardId = createDTO.getRewardId();
 
-        // 1. 验证回报
+        // 1. Kiểm tra gói thưởng
         ProjectReward reward = rewardMapper.findById(rewardId);
         if (reward == null) {
-            throw new RuntimeException("回报档位不存在");
+            throw new RuntimeException("Gói thưởng không tồn tại");
         }
 
-        // 2. 验证项目
+        // 2. Kiểm tra dự án
         Project project = projectMapper.findProjectById(reward.getProjectId());
         if (project == null) {
-            throw new RuntimeException("项目不存在");
+            throw new RuntimeException("Dự án không tồn tại");
         }
 
-        // 3. 业务逻辑检查: 项目是否还在"众筹中"?
+        // 3. Dự án còn đang gọi vốn không?
         if (!Objects.equals(project.getStatus(), PROJECT_STATUS_ACTIVE)) {
-            throw new RuntimeException("项目未处于众筹中状态");
+            throw new RuntimeException("Dự án không ở trạng thái đang gọi vốn");
         }
 
-        // 4. 业务逻辑检查: 项目是否已过截止日期?
+        // 4. Dự án đã quá hạn chưa?
         if (LocalDateTime.now().isAfter(project.getEndTime())) {
-            throw new RuntimeException("项目已过众筹截止日期");
+            throw new RuntimeException("Dự án đã quá hạn gọi vốn");
         }
 
-        // (注意: 库存检查在"支付"那一步才锁定和扣减)
+        // (Lưu ý: số suất chỉ được khóa và trừ ở bước thanh toán)
 
-        // 5. 创建 Backing 实体
+        // 5. Tạo đối tượng Backing
         Backing backing = new Backing();
         backing.setBackerId(user.getId());
         backing.setProjectId(project.getId());
         backing.setRewardId(rewardId);
-        backing.setBackingAmount(reward.getAmount()); // 金额以回报档位为准
-        backing.setStatus(STATUS_PENDING); // 0: 待支付
+        backing.setBackingAmount(reward.getAmount()); // Số tiền lấy theo gói thưởng
+        backing.setStatus(STATUS_PENDING); // 0: chờ thanh toán
         backing.setCreateTime(LocalDateTime.now());
 
-        // 6. 插入数据库
-        backingMapper.insert(backing); // ID 将被回填
+        // 6. Ghi vào cơ sở dữ liệu
+        backingMapper.insert(backing); // ID được gán ngược lại
         return backing;
     }
 
     /**
-     * 2. 执行虚拟支付 (步骤2 - 核心事务)
+     * 2. Thanh toán giả lập (bước 2, giao dịch chính)
      */
     @Override
-    @Transactional // (!!!!) 必须开启事务, 保证所有操作原子性
+    @Transactional // Bắt buộc có transaction để mọi thao tác là nguyên tử
     @Caching(evict = {
-            // 支付成功, 必须清除缓存
+            // Thanh toán thành công thì phải xóa cache
             @CacheEvict(value = "project", key = "#result.projectId"),
             @CacheEvict(value = "projectList", allEntries = true)
     })
     public Backing executePayment(Long backingId) {
         User user = getCurrentUser();
 
-        // --- 1. 锁定订单 ---
+        // --- 1. Khóa đơn ---
         Backing backing = backingMapper.findByIdForUpdate(backingId);
 
-        // 验证 1: 订单是否存在
+        // Kiểm tra 1: đơn có tồn tại không
         if (backing == null) {
-            throw new RuntimeException("订单不存在");
+            throw new RuntimeException("Đơn không tồn tại");
         }
-        // 验证 2: 订单所有权
+        // Kiểm tra 2: quyền sở hữu đơn
         if (!Objects.equals(backing.getBackerId(), user.getId())) {
-            throw new AccessDeniedException("无权操作此订单");
+            throw new AccessDeniedException("Bạn không có quyền thao tác đơn này");
         }
-        // 验证 3: 订单状态是否为 "待支付"
+        // Kiểm tra 3: đơn còn "chờ thanh toán" không
         if (!Objects.equals(backing.getStatus(), STATUS_PENDING)) {
-            throw new RuntimeException("订单状态异常 (可能已支付或已取消)");
+            throw new RuntimeException("Trạng thái đơn không hợp lệ (có thể đã thanh toán hoặc đã hủy)");
         }
 
-        // --- 2. 锁定回报档位 (检查库存) ---
+        // --- 2. Khóa gói thưởng (kiểm tra số suất) ---
         ProjectReward reward = rewardMapper.findByIdForUpdate(backing.getRewardId());
         if (reward == null) {
-            throw new RuntimeException("回报档位不存在");
+            throw new RuntimeException("Gói thưởng không tồn tại");
         }
 
-        // 验证 4: 库存 (如果 stock 不为 null)
+        // Kiểm tra 4: số suất (nếu stock khác null)
         if (reward.getStock() != null) {
             if (reward.getStock() <= 0) {
-                throw new RuntimeException("回报档位已售罄");
+                throw new RuntimeException("Gói thưởng đã hết suất");
             }
-            // 扣减库存
+            // Trừ số suất
             reward.setStock(reward.getStock() - 1);
-            rewardMapper.update(reward); // 更新库存
+            rewardMapper.update(reward); // Cập nhật số suất
         }
 
-        // --- 3. 锁定项目 (增加金额) ---
+        // --- 3. Khóa dự án (cộng tiền) ---
         Project project = projectMapper.findProjectByIdForUpdate(backing.getProjectId());
         if (project == null) {
-            throw new RuntimeException("项目不存在");
+            throw new RuntimeException("Dự án không tồn tại");
         }
 
-        // 验证 5: 再次确认项目状态 (防止在创建订单和支付之间, 项目状态被改变)
+        // Kiểm tra 5: xác nhận lại trạng thái dự án (phòng trường hợp đổi giữa lúc tạo đơn và thanh toán)
         if (!Objects.equals(project.getStatus(), PROJECT_STATUS_ACTIVE) ||
                 LocalDateTime.now().isAfter(project.getEndTime())) {
-            throw new RuntimeException("项目已结束或状态已改变, 支付失败");
+            throw new RuntimeException("Dự án đã kết thúc hoặc đổi trạng thái, thanh toán thất bại");
         }
 
-        // 核心操作 1: 增加项目当前金额
+        // Thao tác chính 1: cộng số tiền hiện tại của dự án
         project.setCurrentAmount(project.getCurrentAmount().add(backing.getBackingAmount()));
-        projectMapper.updateProject(project); // (使用第五步的动态 update)
+        projectMapper.updateProject(project); // (dùng câu update động)
 
-        // 核心操作 2: 更新订单状态
-        backing.setStatus(STATUS_PAID); // 1: 已支付
+        // Thao tác chính 2: cập nhật trạng thái đơn
+        backing.setStatus(STATUS_PAID); // 1: đã thanh toán
         backingMapper.update(backing);
 
         return backing;
     }
 
+    // Trả về RspCode theo quy ước IPN của VNPAY
+    @Override
+    @Transactional
+    @Caching(evict = {
+            @CacheEvict(value = "project", allEntries = true),
+            @CacheEvict(value = "projectList", allEntries = true)
+    })
+    public String confirmVnpay(Long backingId, java.math.BigDecimal amount, boolean paid) {
+        Backing backing = backingMapper.findByIdForUpdate(backingId);
+        if (backing == null) return "01";
+        if (backing.getBackingAmount().compareTo(amount) != 0) return "04";
+        // Tiền về sau khi đơn đã bị hủy: ghi nhận để hoàn tiền, không cộng vào dự án
+        if (paid && Objects.equals(backing.getStatus(), STATUS_CANCELED)) {
+            backing.setStatus(3);
+            backingMapper.update(backing);
+            return "00";
+        }
+        if (!Objects.equals(backing.getStatus(), STATUS_PENDING)) return "02";
+        if (!paid) return "00"; // giữ trạng thái chờ để thanh toán lại
+
+        ProjectReward reward = rewardMapper.findByIdForUpdate(backing.getRewardId());
+        Project project = projectMapper.findProjectByIdForUpdate(backing.getProjectId());
+        boolean soldOut = reward.getStock() != null && reward.getStock() <= 0;
+        boolean closed = !Objects.equals(project.getStatus(), PROJECT_STATUS_ACTIVE)
+                || LocalDateTime.now().isAfter(project.getEndTime());
+        if (soldOut || closed) {
+            backing.setStatus(3); // đã trả tiền nhưng không nhận được suất: cần hoàn tiền
+        } else {
+            if (reward.getStock() != null) {
+                reward.setStock(reward.getStock() - 1);
+                rewardMapper.update(reward);
+            }
+            project.setCurrentAmount(project.getCurrentAmount().add(backing.getBackingAmount()));
+            projectMapper.updateProject(project);
+            backing.setStatus(STATUS_PAID);
+        }
+        backingMapper.update(backing);
+        return "00";
+    }
+
     /**
-     * 3. 获取我的订单列表
+     * 3. Lấy danh sách đơn của tôi
      */
     @Override
     public List<BackingDetailDTO> getMyBackings() {

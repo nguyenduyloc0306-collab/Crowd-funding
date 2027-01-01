@@ -45,7 +45,7 @@ public class ProjectCommentController {
             CommentDetailDTO newComment = commentService.createComment(projectId, createDTO);
             return Result.success(newComment);
         } catch (Exception e) {
-            return Result.error(400, "评论失败: " + e.getMessage());
+            return Result.error(400, "Bình luận thất bại: " + e.getMessage());
         }
     }
 }

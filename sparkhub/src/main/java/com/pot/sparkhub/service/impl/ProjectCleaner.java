@@ -34,7 +34,7 @@ public class ProjectCleaner {
             try {
                 fileService.deleteFile(reward.getImageUrl());
             } catch (Exception e) {
-                System.err.println("WARN: 无法删除回报图片文件: " + reward.getImageUrl() + ". 原因: " + e.getMessage());
+                System.err.println("WARN: không xóa được ảnh phần thưởng: " + reward.getImageUrl() + ". Nguyên nhân: " + e.getMessage());
             }
         }
 
@@ -42,7 +42,7 @@ public class ProjectCleaner {
         try {
             fileService.deleteFile(coverImageUrl);
         } catch (Exception e) {
-            System.err.println("WARN: 无法删除项目封面图: " + coverImageUrl + ". 原因: " + e.getMessage());
+            System.err.println("WARN: không xóa được ảnh bìa dự án: " + coverImageUrl + ". Nguyên nhân: " + e.getMessage());
         }
 
         // --- 2. 数据库清理 ---

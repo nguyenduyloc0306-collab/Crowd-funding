@@ -46,9 +46,9 @@ public class JwtFilter extends OncePerRequestFilter {
             try {
                 username = jwtUtil.getUsernameFromToken(jwt);
             } catch (ExpiredJwtException e) {
-                logger.warn("JWT Token 已过期");
+                logger.warn("JWT Token đã hết hạn");
             } catch (Exception e) {
-                logger.error("JWT Token 解析失败");
+                logger.error("Không đọc được JWT Token");
             }
         }
 
@@ -76,7 +76,7 @@ public class JwtFilter extends OncePerRequestFilter {
                 }
             } else {
                 // 如果 Redis 中不存在 (可能已登出或被T), 即使 Token 签名正确也不予通过
-                logger.warn("JWT Token 在 Redis 中不存在或不匹配, 认证失败");
+                logger.warn("JWT Token không có hoặc không khớp trong Redis, xác thực thất bại");
             }
         }
 

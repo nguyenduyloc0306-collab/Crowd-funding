@@ -39,7 +39,7 @@ public class AuthController {
             return Result.success(responseMap);
         } catch (Exception e) {
             // 认证失败通常是 401
-            return Result.error(401, "认证失败: " + e.getMessage());
+            return Result.error(401, "Xác thực thất bại: " + e.getMessage());
         }
     }
 

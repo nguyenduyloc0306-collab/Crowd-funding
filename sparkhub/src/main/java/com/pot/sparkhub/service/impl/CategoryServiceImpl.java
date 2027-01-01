@@ -51,7 +51,7 @@ public class CategoryServiceImpl implements CategoryService {
     public Category updateCategory(Long id, CategoryDTO categoryDTO) {
         Category category = categoryMapper.findById(id);
         if (category == null) {
-            throw new RuntimeException("分类不存在");
+            throw new RuntimeException("Danh mục không tồn tại");
         }
         category.setName(categoryDTO.getName());
         categoryMapper.update(category);

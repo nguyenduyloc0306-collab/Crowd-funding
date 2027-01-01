@@ -51,7 +51,7 @@ public class AdminController {
             Project auditedProject = projectService.auditProject(id, auditDTO.getStatus());
             return Result.success(auditedProject);
         } catch (Exception e) {
-            return Result.error(400, "审核失败: " + e.getMessage());
+            return Result.error(400, "Duyệt thất bại: " + e.getMessage());
         }
     }
 
@@ -81,7 +81,7 @@ public class AdminController {
         try {
             // 业务逻辑验证
             if (roleUpdateDTO.getRoleName() == null || roleUpdateDTO.getIsAdd() == null) {
-                return Result.error(400, "请求参数不完整");
+                return Result.error(400, "Tham số yêu cầu không đầy đủ");
             }
 
             // 执行服务操作
@@ -93,7 +93,7 @@ public class AdminController {
 
             return Result.success(updatedUser);
         } catch (Exception e) {
-            return Result.error(400, "角色管理失败: " + e.getMessage());
+            return Result.error(400, "Quản lý vai trò thất bại: " + e.getMessage());
         }
     }
 }

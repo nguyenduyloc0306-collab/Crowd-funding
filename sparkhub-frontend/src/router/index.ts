@@ -46,6 +46,12 @@ const router = createRouter({
           meta: { title: 'Dự án của tôi' },
         },
         {
+          path: 'my-projects/:id/supporters',
+          name: 'supporters',
+          component: () => import('@/views/SupportersView.vue'),
+          meta: { title: 'Người ủng hộ' },
+        },
+        {
           path: 'my-backings',
           name: 'myBackings',
           component: MyBackingsView,

@@ -14,7 +14,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(AccessDeniedException.class)
     @ResponseStatus(HttpStatus.FORBIDDEN) // 403
     public Result<?> handleAccessDeniedException(AccessDeniedException e) {
-        return Result.error(403, "权限不足: " + e.getMessage());
+        return Result.error(403, "Không đủ quyền: " + e.getMessage());
     }
 
     // 捕获其他所有RuntimeException
@@ -23,7 +23,7 @@ public class GlobalExceptionHandler {
     public Result<?> handleRuntimeException(RuntimeException e) {
         // 实际开发中, 你可能需要记录日志
         e.printStackTrace();
-        return Result.error(500, "服务器内部错误: " + e.getMessage());
+        return Result.error(500, "Lỗi nội bộ máy chủ: " + e.getMessage());
     }
 
     // 捕获其他所有Exception
@@ -31,6 +31,6 @@ public class GlobalExceptionHandler {
     @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR) // 500
     public Result<?> handleException(Exception e) {
         e.printStackTrace();
-        return Result.error(500, "服务器错误: " + e.getMessage());
+        return Result.error(500, "Lỗi máy chủ: " + e.getMessage());
     }
 }

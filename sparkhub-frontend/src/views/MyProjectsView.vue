@@ -43,16 +43,18 @@
           </template>
         </el-table-column>
 
-        <el-table-column label="Thao tác" width="100" fixed="right">
+        <el-table-column label="Thao tác" width="190" fixed="right">
           <template #default="{ row }">
+            <router-link :to="`/my-projects/${row.id}/supporters`">
+              <el-button type="primary" link size="small">Người ủng hộ</el-button>
+            </router-link>
             <router-link
               v-if="row.status === 0 || row.status === 3"
               :to="`/project/edit/${row.id}`"
             >
               <el-button type="primary" link size="small"> Sửa </el-button>
             </router-link>
-            <span v-else>--</span>
-          </template>
+                      </template>
         </el-table-column>
       </el-table>
 

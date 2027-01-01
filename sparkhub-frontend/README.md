@@ -1,74 +1,74 @@
-# SparkHub (星火计划) 众筹平台前端
+# Nền tảng gọi vốn cộng đồng SparkHub (星火计划), phần Frontend
 
-> 🔗 **相关项目：** [SparkHub 后端仓库链接](../sparkhub)
+> 🔗 **Dự án liên quan:** [Liên kết kho mã nguồn Backend SparkHub](../sparkhub)
 
-本项目是 SparkHub 众筹平台的客户端，采用现代化前端技术栈 Vue 3 + Vite + Element Plus 构建，旨在提供高性能、流畅的用户体验。
+Dự án này là ứng dụng phía client của nền tảng gọi vốn cộng đồng SparkHub, được xây dựng bằng bộ công nghệ frontend hiện đại Vue 3 + Vite + Element Plus, nhằm mang lại trải nghiệm người dùng mượt mà với hiệu năng cao.
 
-## 🛠️ 技术栈概览
+## 🛠️ Tổng quan công nghệ
 
-- **核心框架**: Vue 3 (Composition API)
-- **构建工具**: Vite
-- **UI 组件库**: Element Plus
-- **状态管理**: Pinia (包含持久化插件)
-- **语言**: TypeScript
-- **请求库**: Axios
+- **Framework chính**: Vue 3 (Composition API)
+- **Công cụ build**: Vite
+- **Thư viện thành phần UI**: Element Plus
+- **Quản lý trạng thái**: Pinia (kèm plugin lưu trữ bền vững)
+- **Ngôn ngữ**: TypeScript
+- **Thư viện gửi request**: Axios
 
-## ✨ 核心亮点与安全设计
+## ✨ Điểm nổi bật và thiết kế bảo mật
 
-- **统一主题与风格**: 使用自定义 CSS 变量在 `global.css` 中定义了品牌色调（生机青），并全面覆盖 Element Plus 主题色，确保了界面的专业度和视觉一致性。
-- **集中式状态管理**: 使用 Pinia 管理用户认证状态 (`token`, `userInfo`) 和未读通知计数 (`unreadCount`)，并使用持久化插件避免页面刷新时状态丢失。
-- **安全路由守卫**: 通过 Vue Router 的 `beforeEach` 钩子，实现了基于 Pinia 状态的权限校验，严格阻止非授权用户访问管理员 (`/admin`) 或个人中心 (`/profile`) 等受保护路由，并引导用户登录。
-- **统一 API 处理**: 封装的 Axios 实例自动附加 JWT Token 到请求头，并统一拦截处理后端返回的错误码，例如遇到 401 错误时自动清除本地 Token 并跳转至登录页。
+- **Thống nhất giao diện và phong cách**: Sử dụng các biến CSS tùy chỉnh trong `global.css` để định nghĩa màu thương hiệu (xanh ngọc tràn đầy sức sống) và ghi đè toàn bộ màu chủ đề của Element Plus, đảm bảo giao diện chuyên nghiệp và nhất quán về thị giác.
+- **Quản lý trạng thái tập trung**: Sử dụng Pinia để quản lý trạng thái xác thực người dùng (`token`, `userInfo`) và số thông báo chưa đọc (`unreadCount`), đồng thời dùng plugin lưu trữ bền vững để tránh mất trạng thái khi tải lại trang.
+- **Bảo vệ route**: Thông qua hook `beforeEach` của Vue Router, thực hiện kiểm tra quyền dựa trên trạng thái trong Pinia, ngăn chặn chặt chẽ người dùng không có quyền truy cập các route được bảo vệ như trang quản trị (`/admin`) hoặc trang cá nhân (`/profile`), và hướng dẫn họ đăng nhập.
+- **Xử lý API thống nhất**: Instance Axios được đóng gói sẽ tự động đính kèm JWT Token vào header của request, đồng thời chặn và xử lý tập trung các mã lỗi do backend trả về. Ví dụ, khi gặp lỗi 401, hệ thống tự động xóa Token cục bộ và chuyển hướng đến trang đăng nhập.
 
-## ⚙️ 核心目录结构
+## ⚙️ Cấu trúc thư mục chính
 
-本项目遵循标准 Vue CLI / Vite 结构，核心业务逻辑位于 `src/` 目录下：
+Dự án tuân theo cấu trúc chuẩn của Vue CLI / Vite, logic nghiệp vụ cốt lõi nằm trong thư mục `src/`:
 
 ```plaintext
 sparkhub-frontend/
 ├── src/
-│   ├── api/          # 所有后端接口封装 (auth.ts, project.ts 等)
-│   │   └── types/    # TypeScript DTO (数据传输对象) 定义
-│   ├── components/   # 通用和业务组件 (CommentItem.vue, ProjectForm.vue)
-│   ├── router/       # 路由配置及全局权限守卫 (index.ts)
-│   ├── stores/       # Pinia 状态管理模块 (user.ts)
-│   ├── styles/       # 全局样式和主题色定义 (global.css)
-│   ├── utils/        # 工具函数 (request.ts, format.ts)
-│   └── views/        # 页面视图
-│       ├── admin/    # 后台管理页面 (AdminLayout.vue, AdminProjectsView.vue)
-│       └── layout/   # 前台主布局 (LayoutView.vue)
+│   ├── api/          # Đóng gói tất cả API của backend (auth.ts, project.ts, ...)
+│   │   └── types/    # Định nghĩa DTO (đối tượng truyền dữ liệu) bằng TypeScript
+│   ├── components/   # Component dùng chung và component nghiệp vụ (CommentItem.vue, ProjectForm.vue)
+│   ├── router/       # Cấu hình route và bộ bảo vệ quyền toàn cục (index.ts)
+│   ├── stores/       # Các module quản lý trạng thái Pinia (user.ts)
+│   ├── styles/       # Style toàn cục và định nghĩa màu chủ đề (global.css)
+│   ├── utils/        # Hàm tiện ích (request.ts, format.ts)
+│   └── views/        # Giao diện các trang
+│       ├── admin/    # Các trang quản trị (AdminLayout.vue, AdminProjectsView.vue)
+│       └── layout/   # Bố cục chính phía người dùng (LayoutView.vue)
 └── ...
 ```
 
-## 🚀 项目运行指南
+## 🚀 Hướng dẫn chạy dự án
 
-在运行前端项目前，请确保 Node.js 环境已就绪，并且**后端 API 服务已经启动**在 `http://localhost:8080`。
+Trước khi chạy frontend, hãy đảm bảo môi trường Node.js đã sẵn sàng và **dịch vụ API backend đã được khởi động** tại `http://localhost:8080`.
 
-### 1. 环境要求
+### 1. Yêu cầu môi trường
 
-- Node.js: `^20.19.0` 或 `>=22.12.0` 
+- Node.js: `^20.19.0` hoặc `>=22.12.0`
 
-### 2. 安装依赖
+### 2. Cài đặt thư viện phụ thuộc
 
 ```bash
 npm install
 ```
 
-### 3. 开发模式运行 (热重载)
+### 3. Chạy ở chế độ phát triển (hot reload)
 
-服务将启动在 http://localhost:5173/。
+Dịch vụ sẽ khởi động tại http://localhost:5173/.
 
 ```bash
 npm run dev
 ```
 
-### 4. 构建生产包
+### 4. Build gói production
 
 ```bash
 npm run build
 ```
 
-### 5. 代码质量检查
+### 5. Kiểm tra chất lượng mã nguồn
 
 ```bash
 npm run lint

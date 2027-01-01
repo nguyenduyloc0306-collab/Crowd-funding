@@ -34,7 +34,7 @@ public class FileController {
 
             return Result.success(response);
         } catch (Exception e) {
-            return Result.error(500, "文件上传失败: " + e.getMessage());
+            return Result.error(500, "Tải tệp lên thất bại: " + e.getMessage());
         }
     }
 }

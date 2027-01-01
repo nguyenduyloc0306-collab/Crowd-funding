@@ -34,7 +34,7 @@ public class ProjectCommentServiceImpl implements ProjectCommentService {
     private User getCurrentUser() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         if (auth == null || !auth.isAuthenticated() || auth.getPrincipal() instanceof String) {
-            throw new RuntimeException("用户未登录");
+            throw new RuntimeException("Người dùng chưa đăng nhập");
         }
         return (User) auth.getPrincipal();
     }
@@ -136,7 +136,7 @@ public class ProjectCommentServiceImpl implements ProjectCommentService {
         // 2. 验证项目是否存在
         Project project = projectMapper.findProjectById(projectId);
         if (project == null) {
-            throw new RuntimeException("评论的项目不存在");
+            throw new RuntimeException("Dự án được bình luận không tồn tại");
         }
 
         // 3. 创建实体
@@ -160,7 +160,7 @@ public class ProjectCommentServiceImpl implements ProjectCommentService {
                 notificationService.sendUserNotification(
                         project.getCreatorId(), // (接收者：项目发起者)
                         "NEW_COMMENT_ON_PROJECT",
-                        String.format("用户 '%s' 评论了您的项目 '%s'。", user.getUsername(), project.getTitle()),
+                        String.format("Người dùng '%s' đã bình luận dự án '%s' của bạn.", user.getUsername(), project.getTitle()),
                         linkUrl,
                         user.getId() // (发送者：评论者)
                 );
@@ -175,7 +175,7 @@ public class ProjectCommentServiceImpl implements ProjectCommentService {
                     notificationService.sendUserNotification(
                             parentComment.getUserId(), // (接收者：被回复的人)
                             "NEW_REPLY_TO_COMMENT",
-                            String.format("用户 '%s' 回复了您的评论。", user.getUsername()),
+                            String.format("Người dùng '%s' đã trả lời bình luận của bạn.", user.getUsername()),
                             linkUrl,
                             user.getId() // (发送者：回复者)
                     );

@@ -48,9 +48,9 @@ public class UserServiceImpl implements UserService {
 
     // 角色名称翻译 Map (用于通知)
     private static final Map<String, String> ROLE_NAME_MAP = Map.of(
-            "ROLE_CREATOR", "发起者",
-            "ROLE_ADMIN", "管理员",
-            "ROLE_USER", "用户"
+            "ROLE_CREATOR", "Người tạo dự án",
+            "ROLE_ADMIN", "Quản trị viên",
+            "ROLE_USER", "Người dùng"
     );
 
     /**
@@ -79,14 +79,14 @@ public class UserServiceImpl implements UserService {
         User targetUser = userMapper.findById(userId);
         if (targetUser == null) {
             // 抛出运行时异常，Spring 会将其包装为 HTTP 500 或由全局异常处理器处理
-            throw new RuntimeException("目标用户不存在，ID: " + userId);
+            throw new RuntimeException("Người dùng đích không tồn tại, ID: " + userId);
         }
 
         // 2. 查找目标角色 ID (使用你提供的 findRoleIdByName)
         // 解决了 'findRoleByName' 无法解析的错误
         Long roleId = userMapper.findRoleIdByName(roleName);
         if (roleId == null) {
-            throw new RuntimeException("目标角色不存在: " + roleName);
+            throw new RuntimeException("Vai trò đích không tồn tại: " + roleName);
         }
 
         // 3. 定义 userWithRoles 变量，确保后续 return 语句可用
@@ -112,7 +112,7 @@ public class UserServiceImpl implements UserService {
             notificationService.sendSystemNotification(
                     userId,
                     "ROLE_UPDATED",
-                    String.format("恭喜！您已被授予 '%s' 权限。", readableRoleName),
+                    String.format("Chúc mừng! Bạn đã được cấp quyền '%s'.", readableRoleName),
                     "/profile"
             );
         } else {
@@ -128,7 +128,7 @@ public class UserServiceImpl implements UserService {
             notificationService.sendSystemNotification(
                     userId,
                     "ROLE_UPDATED",
-                    String.format("您的 '%s' 权限已被移除。", readableRoleName),
+                    String.format("Quyền '%s' của bạn đã bị gỡ.", readableRoleName),
                     "/profile"
             );
         }
@@ -142,7 +142,7 @@ public class UserServiceImpl implements UserService {
     private User getCurrentUser() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         if (auth == null || !auth.isAuthenticated() || auth.getPrincipal() instanceof String) {
-            throw new RuntimeException("用户未登录");
+            throw new RuntimeException("Người dùng chưa đăng nhập");
         }
         return (User) auth.getPrincipal();
     }
@@ -165,7 +165,7 @@ public class UserServiceImpl implements UserService {
         // 1. 检查新邮箱是否已被其他人占用
         User existingUser = userMapper.findByEmail(newEmail);
         if (existingUser != null && !existingUser.getId().equals(currentUser.getId())) {
-            throw new RuntimeException("该邮箱已被占用");
+            throw new RuntimeException("Email này đã được sử dụng");
         }
 
         // 2. 更新邮箱
@@ -185,7 +185,7 @@ public class UserServiceImpl implements UserService {
 
         // 1. 验证旧密码
         if (!passwordEncoder.matches(passwordDTO.getOldPassword(), currentUser.getPassword())) {
-            throw new RuntimeException("旧密码不正确");
+            throw new RuntimeException("Mật khẩu cũ không đúng");
         }
 
         // 2. 更新密码
@@ -204,7 +204,7 @@ public class UserServiceImpl implements UserService {
     public UserDTO updateUserAvatar(String avatarUrl) {
         // (安全校验) 确保前端发的路径是合法的 (防止路径注入)
         if (avatarUrl == null || !avatarUrl.startsWith("/uploads/")) {
-            throw new RuntimeException("无效的头像路径。");
+            throw new RuntimeException("Đường dẫn ảnh đại diện không hợp lệ.");
         }
 
         // 获取当前用户

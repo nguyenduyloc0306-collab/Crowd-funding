@@ -33,12 +33,25 @@
           </template>
         </el-table-column>
 
-        <el-table-column prop="backingTime" label="Thời điểm ủng hộ" width="180">
+        <el-table-column prop="createTime" label="Thời điểm ủng hộ" width="180">
           <template #default="{ row }">
-            {{ formatDateTime(row.backingTime) }}
+            {{ formatDateTime(row.createTime) }}
+          </template>
+        </el-table-column>
+        <el-table-column label="Nhận quà" width="110">
+          <template #default="{ row }">
+            <el-button v-if="row.status <= 1" link type="primary" @click="openAddress(row.id)">Địa chỉ</el-button>
           </template>
         </el-table-column>
       </el-table>
+
+      <el-dialog v-model="dialog" title="Địa chỉ nhận quà" width="420px">
+        <el-input v-model="form.recipientName" placeholder="Họ tên người nhận" maxlength="100" />
+        <el-input v-model="form.phone" placeholder="Số điện thoại (10 số)" maxlength="10" />
+        <el-input v-model="form.address" type="textarea" placeholder="Địa chỉ" maxlength="300" />
+        <p>Thông tin này được gửi cho chủ dự án để giao quà.</p>
+        <template #footer><el-button type="primary" @click="saveAddress">Lưu</el-button></template>
+      </el-dialog>
 
       <el-empty v-if="!loading && backingList.length === 0" description="Bạn chưa ủng hộ dự án nào" />
     </el-card>
@@ -47,14 +60,34 @@
 
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
+import { shippingApi } from '@/api/shipping'
+import { ElMessage } from 'element-plus'
 import { getMyBackingsApi } from '@/api/backing'
 import type { Backing } from '@/api/types/backing'
 import { Collection } from '@element-plus/icons-vue'
 
+const dialog = ref(false)
+const currentId = ref(0)
+const form = ref({ recipientName: '', phone: '', address: '' })
+const openAddress = async (id: number) => {
+  currentId.value = id
+  const saved = await shippingApi<typeof form.value | null>(`my/${id}`)
+  form.value = saved ?? { recipientName: '', phone: '', address: '' }
+  dialog.value = true
+}
+const saveAddress = async () => {
+  await shippingApi(`my/${currentId.value}`, form.value)
+  ElMessage.success('Đã lưu địa chỉ nhận quà')
+  dialog.value = false
+}
 const loading = ref(true)
 const backingList = ref<Backing[]>([])
 
 onMounted(() => {
+  const result = new URLSearchParams(window.location.search).get('vnpay')
+  if (result === 'success') ElMessage.success('Thanh toán VNPAY thành công')
+  if (result === 'failed') ElMessage.error('Thanh toán VNPAY không thành công')
+  if (result === 'refund') ElMessage.warning('Đơn đã quá hạn hoặc hết suất, đang chờ hoàn tiền')
   fetchMyBackings()
 })
 
@@ -78,6 +111,8 @@ const statusFormatter = (status: number) => {
       return 'Đã thanh toán'
     case 2:
       return 'Đã hủy'
+    case 3:
+      return 'Chờ hoàn tiền'
     default:
       return 'Không rõ'
   }

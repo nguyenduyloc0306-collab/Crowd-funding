@@ -29,7 +29,7 @@ public class NotificationController {
     private User getCurrentUser() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         if (auth == null || !auth.isAuthenticated() || auth.getPrincipal() instanceof String) {
-            throw new RuntimeException("用户未登录");
+            throw new RuntimeException("Người dùng chưa đăng nhập");
         }
         return (User) auth.getPrincipal();
     }

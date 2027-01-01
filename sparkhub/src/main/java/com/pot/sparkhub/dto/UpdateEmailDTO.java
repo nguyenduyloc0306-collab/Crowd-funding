@@ -7,7 +7,7 @@ import lombok.Data;
 @Data
 public class UpdateEmailDTO {
 
-    @NotEmpty(message = "邮箱不能为空")
-    @Email(message = "邮箱格式不正确")
+    @NotEmpty(message = "Email không được trống")
+    @Email(message = "Email không đúng định dạng")
     private String email;
 }

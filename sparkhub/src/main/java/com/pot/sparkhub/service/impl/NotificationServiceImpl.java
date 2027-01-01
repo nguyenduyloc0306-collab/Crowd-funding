@@ -39,7 +39,7 @@ public class NotificationServiceImpl implements NotificationService {
         } catch (Exception e) {
             // [重要] 通知失败不应该中断主业务 (如评论、点赞)
             // 所以我们捕获异常, 只在控制台打印错误
-            System.err.println("发送通知失败: " + e.getMessage());
+            System.err.println("Gửi thông báo thất bại: " + e.getMessage());
         }
     }
 

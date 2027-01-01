@@ -69,7 +69,7 @@ public class ProjectServiceImpl implements ProjectService {
         ProjectDetailDTO detail = projectMapper.findProjectDetailById(id, currentUserId);
 
         if (detail == null) {
-            throw new RuntimeException("项目不存在 (ID: " + id + ")");
+            throw new RuntimeException("Dự án không tồn tại (ID: " + id + ")");
         }
 
         // 3. 安全检查
@@ -90,7 +90,7 @@ public class ProjectServiceImpl implements ProjectService {
 
             // 3.3 只有在 *既不是* 创建者, *也不是* 管理员时, 才抛出异常
             if (!isOwner && !isAdmin) {
-                throw new RuntimeException("项目不存在或正在审核中");
+                throw new RuntimeException("Dự án không tồn tại hoặc đang chờ duyệt");
             }
             // 如果是创建者本人, 则允许查看
         }
@@ -108,7 +108,7 @@ public class ProjectServiceImpl implements ProjectService {
 
         // 2. 检查回报档位
         if (createDTO.getRewards() == null || createDTO.getRewards().isEmpty()) {
-            throw new RuntimeException("项目必须至少包含一个回报档位");
+            throw new RuntimeException("Dự án phải có ít nhất một gói thưởng");
         }
 
         // 3. 回报总金额 vs 目标金额
@@ -120,9 +120,9 @@ public class ProjectServiceImpl implements ProjectService {
 
         // 校验逻辑：所有回报档位全部售罄，总金额必须大于或等于目标金额。
         if (totalAmountIfSoldOut.compareTo(createDTO.getGoalAmount()) < 0) {
-            throw new RuntimeException("回报档位设置不合理：即使所有回报全部售罄，总筹集金额 ("
-                    + totalAmountIfSoldOut.setScale(2, RoundingMode.HALF_UP).toString() + " 元) 也无法达到目标金额 ("
-                    + createDTO.getGoalAmount().setScale(2, RoundingMode.HALF_UP).toString() + " 元)。请调整库存或金额。");
+            throw new RuntimeException("Gói thưởng chưa hợp lý: dù bán hết mọi suất, tổng tiền thu được ("
+                    + totalAmountIfSoldOut.setScale(2, RoundingMode.HALF_UP).toString() + " ₫) vẫn không đạt mục tiêu ("
+                    + createDTO.getGoalAmount().setScale(2, RoundingMode.HALF_UP).toString() + " ₫). Hãy điều chỉnh số suất hoặc số tiền.");
         }
 
         // 4. 映射 DTO -> Project 实体
@@ -146,7 +146,7 @@ public class ProjectServiceImpl implements ProjectService {
 
         // 7. 检查并映射回报档位 DTOs -> Entities
         if (createDTO.getRewards() == null || createDTO.getRewards().isEmpty()) {
-            throw new RuntimeException("项目必须至少包含一个回报档位");
+            throw new RuntimeException("Dự án phải có ít nhất một gói thưởng");
         }
 
         List<ProjectReward> rewards = createDTO.getRewards().stream()
@@ -168,7 +168,7 @@ public class ProjectServiceImpl implements ProjectService {
         notificationService.sendSystemNotification(
                 creator.getId(),
                 "PROJECT_CREATED",
-                String.format("您的项目 '%s' 已成功创建，正在等待审核。", project.getTitle()),
+                String.format("Dự án '%s' của bạn đã được tạo, đang chờ duyệt.", project.getTitle()),
                 "/my-projects" // (跳转到“我的项目”列表页)
         );
 
@@ -190,12 +190,12 @@ public class ProjectServiceImpl implements ProjectService {
         // 2. 获取项目当前状态
         Project project = projectMapper.findProjectById(id);
         if (project == null) {
-            throw new RuntimeException("项目不存在");
+            throw new RuntimeException("Dự án không tồn tại");
         }
 
         // 3. 业务逻辑: 只有 "审核中"(0) 或 "失败"(3) 的项目才能修改
         if (project.getStatus() == 1 || project.getStatus() == 2) {
-            throw new RuntimeException("项目正在众筹或已成功, 无法修改");
+            throw new RuntimeException("Dự án đang gọi vốn hoặc đã thành công, không thể sửa");
         }
 
         // 4. 映射 DTO -> Entity (只更新允许的字段)
@@ -216,7 +216,7 @@ public class ProjectServiceImpl implements ProjectService {
 
         // 7.1 检查回报
         if (updateDTO.getRewards() == null || updateDTO.getRewards().isEmpty()) {
-            throw new RuntimeException("项目必须至少包含一个回报档位");
+            throw new RuntimeException("Dự án phải có ít nhất một gói thưởng");
         }
 
         // 7.2 删除旧的回报
@@ -242,7 +242,7 @@ public class ProjectServiceImpl implements ProjectService {
         notificationService.sendSystemNotification(
                 project.getCreatorId(),
                 "PROJECT_UPDATED",
-                String.format("您的项目 '%s' 已修改并重新提交审核。", project.getTitle()),
+                String.format("Dự án '%s' của bạn đã được sửa và gửi duyệt lại.", project.getTitle()),
                 "/my-projects"
         );
 
@@ -287,12 +287,12 @@ public class ProjectServiceImpl implements ProjectService {
         // 1. 验证项目
         Project project = projectMapper.findProjectById(id);
         if (project == null) {
-            throw new RuntimeException("项目不存在");
+            throw new RuntimeException("Dự án không tồn tại");
         }
 
         // 2. 验证状态
         if (newStatus == null || newStatus < 0 || newStatus > 3) {
-            throw new RuntimeException("无效的状态码");
+            throw new RuntimeException("Mã trạng thái không hợp lệ");
         }
 
         if (STATUS_FAILED.equals(newStatus)) {
@@ -305,7 +305,7 @@ public class ProjectServiceImpl implements ProjectService {
             notificationService.sendSystemNotification(
                     project.getCreatorId(),
                     "PROJECT_REJECTED",
-                    String.format("您的项目 '%s' 未能通过审核。", project.getTitle()),
+                    String.format("Dự án '%s' của bạn không được duyệt.", project.getTitle()),
                     "/my-projects"
             );
 
@@ -327,7 +327,7 @@ public class ProjectServiceImpl implements ProjectService {
             notificationService.sendSystemNotification(
                     project.getCreatorId(),
                     "PROJECT_APPROVED",
-                    String.format("恭喜！您的项目 '%s' 已通过审核，开始众筹。", project.getTitle()),
+                    String.format("Chúc mừng! Dự án '%s' của bạn đã được duyệt và bắt đầu gọi vốn.", project.getTitle()),
                     "/project/" + project.getId()
             );
         }

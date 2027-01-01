@@ -21,13 +21,13 @@ public class UserDetailsServiceImpl implements UserDetailsService {
 
         // 2. 检查用户是否存在
         if (user == null) {
-            throw new UsernameNotFoundException("用户 " + username + " 不存在");
+            throw new UsernameNotFoundException("Người dùng " + username + " không tồn tại");
         }
 
         // 3. 检查用户的角色列表 (在 UserMapper.xml 中已完成)
         // (如果用户存在但没有角色, 也可以在这里抛出异常或赋予默认角色)
         if (user.getRoles() == null || user.getRoles().isEmpty()) {
-            throw new UsernameNotFoundException("用户 " + username + " 没有任何角色");
+            throw new UsernameNotFoundException("Người dùng " + username + " không có vai trò nào");
         }
 
         // 4. 返回查询到的 User 对象 (它实现了 UserDetails 接口)

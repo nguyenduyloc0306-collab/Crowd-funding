@@ -7,6 +7,8 @@ import com.pot.sparkhub.entity.Backing;
 import java.util.List;
 
 public interface BackingService {
+    String confirmVnpay(Long backingId, java.math.BigDecimal amount, boolean paid);
+
 
     /**
      * 1. 创建订单 (第一步)

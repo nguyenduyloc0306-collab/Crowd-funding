@@ -26,7 +26,7 @@ public class CommentLikeServiceImpl implements CommentLikeService {
     private User getCurrentUser() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         if (auth == null || !auth.isAuthenticated() || auth.getPrincipal() instanceof String) {
-            throw new RuntimeException("用户未登录");
+            throw new RuntimeException("Người dùng chưa đăng nhập");
         }
         return (User) auth.getPrincipal();
     }
@@ -57,7 +57,7 @@ public class CommentLikeServiceImpl implements CommentLikeService {
             notificationService.sendUserNotification(
                     likedComment.getUserId(), // (接收者：评论作者)
                     "NEW_LIKE_ON_COMMENT",
-                    String.format("用户 '%s' 点赞了您的评论。", user.getUsername()),
+                    String.format("Người dùng '%s' đã thích bình luận của bạn.", user.getUsername()),
                     // (跳转链接：项目ID + 评论锚点)
                     "/project/" + likedComment.getProjectId() + "#comment-" + likedComment.getId(),
                     userId // (发送者：点赞的人)

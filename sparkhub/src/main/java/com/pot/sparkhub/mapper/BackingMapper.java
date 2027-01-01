@@ -9,6 +9,11 @@ import java.util.List;
 @Mapper
 public interface BackingMapper {
 
+    // Chỉ hủy đơn còn chờ thanh toán (status = 0) và đã tạo quá hạn
+    @org.apache.ibatis.annotations.Update("UPDATE backing SET status = 2 WHERE status = 0 AND create_time < #{limit}")
+    int cancelExpired(@Param("limit") java.time.LocalDateTime limit);
+
+
     /**
      * 1. 插入新订单 (在 XML 中实现)
      * (需要回填主键 ID)

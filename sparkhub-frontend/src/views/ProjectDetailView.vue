@@ -295,10 +295,7 @@ const handleSupport = async () => {
   supportLoading.value = true
   try {
     const backing = await createBackingApi({ rewardId: selectedRewardId.value })
-    await payBackingApi(backing.id)
-    ElMessage.success('Ủng hộ thành công! Cảm ơn bạn!')
-    await fetchProjectDetail()
-    selectedRewardId.value = null
+    window.location.href = await payBackingApi(backing.id)
   } catch (err: any) {
     ElMessage.error(err.message || 'Ủng hộ thất bại')
   } finally {

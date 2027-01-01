@@ -30,7 +30,7 @@ public class FavoriteServiceImpl implements FavoriteService {
     private User getCurrentUser() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         if (auth == null || !auth.isAuthenticated() || auth.getPrincipal() instanceof String) {
-            throw new RuntimeException("用户未登录");
+            throw new RuntimeException("Người dùng chưa đăng nhập");
         }
         return (User) auth.getPrincipal();
     }
@@ -45,7 +45,7 @@ public class FavoriteServiceImpl implements FavoriteService {
         // 1. 检查项目是否存在
         Project project = projectMapper.findProjectById(projectId);
         if (project == null) {
-            throw new RuntimeException("项目不存在");
+            throw new RuntimeException("Dự án không tồn tại");
         }
 
         // 2. 检查是否已被收藏 (防止重复插入)

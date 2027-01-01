@@ -60,7 +60,7 @@ public class UserController {
             UserDTO updatedUser = userService.updateUserAvatar(avatarUpdateDTO.getAvatarUrl());
             return Result.success(updatedUser);
         } catch (Exception e) {
-            return Result.error(500, "头像更新失败: " + e.getMessage());
+            return Result.error(500, "Cập nhật ảnh đại diện thất bại: " + e.getMessage());
         }
     }
 }

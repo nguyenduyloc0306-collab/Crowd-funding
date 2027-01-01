@@ -84,7 +84,7 @@ public class ProjectController {
             Project newProject = projectService.createProject(createDTO);
             return Result.success(newProject);
         } catch (Exception e) {
-            return Result.error(400, "项目创建失败: " + e.getMessage()); // 400 Bad Request
+            return Result.error(400, "Tạo dự án thất bại: " + e.getMessage()); // 400 Bad Request
         }
     }
 
@@ -101,9 +101,9 @@ public class ProjectController {
             Project updatedProject = projectService.updateProject(id, updateDTO);
             return Result.success(updatedProject);
         } catch (org.springframework.security.access.AccessDeniedException e) {
-            return Result.error(403, "权限不足: " + e.getMessage()); // 403 Forbidden
+            return Result.error(403, "Không đủ quyền: " + e.getMessage()); // 403 Forbidden
         } catch (RuntimeException e) {
-            return Result.error(400, "项目更新失败: " + e.getMessage()); // 400 Bad Request
+            return Result.error(400, "Cập nhật dự án thất bại: " + e.getMessage()); // 400 Bad Request
         }
     }
 }
